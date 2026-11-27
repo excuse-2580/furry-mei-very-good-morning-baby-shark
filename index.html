@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!--
+  设计判断（general-editorial）
+  1. 视觉锚点：夜色液态玻璃——深蓝紫极光夜空配半透明玻璃面板，取自用户音乐盒页面的液态玻璃质感，全页只服务这一个锚点。
+  2. 主色相：深夜蓝紫，来自极光夜空的真实场景；先定色相，再派生底色与强调色。
+  3. 色系：主底 #131126（深靛）、换底 #1b1834（相邻明度）、正文 #edeaf8、次级文字 #b8b2d6、强调 #a99dff（小面积标题与细线）。
+  4. 底色节奏：全页两种底色，均为同一蓝紫色相的相邻明度；主底用于封面与大部分章节，换底用于"游戏柜"一节。
+  5. 封面：超尺度标题锁合——"威斯"两字以约 96px 超大字号压住首屏，别名行与开场句紧随其下；第一眼差异来自字号尺度与极光光斑的一次性铺陈。
+  6. 编辑标记：小星芒（音游判定闪光），内联 SVG，贯穿封面与各章眉标。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>威斯的个人网站</title>
+<style>
+  :root {
+    --bg: #131126;
+    --bg-2: #1b1834;
+    --ink: #edeaf8;
+    --ink-2: #b8b2d6;
+    --accent: #a99dff;
+    --line: rgba(237, 234, 248, 0.16);
+    --glass: rgba(255, 255, 255, 0.045);
+    --glass-line: rgba(255, 255, 255, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); }
+  body {
+    color: var(--ink);
+    font-family: "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+  .wrap { padding-left: 22px; padding-right: 22px; max-width: 640px; margin: 0 auto; }
+
+  /* ---------- 封面：超尺度标题锁合 ---------- */
+  .cover { position: relative; padding-top: 64px; padding-bottom: 30px; overflow: hidden; }
+  .aurora { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  .aurora span { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.5; }
+  .aurora .b1 { width: 300px; height: 300px; left: -90px; top: -70px; background: #4a3bb5; }
+  .aurora .b2 { width: 260px; height: 260px; right: -80px; top: 40px; background: #a34a8f; opacity: 0.38; }
+  .aurora .b3 { width: 220px; height: 220px; left: 30%; top: 210px; background: #2f5fae; opacity: 0.3; }
+  .cover-inner { position: relative; z-index: 1; }
+  .kicker {
+    font-size: 13px; letter-spacing: 0.32em; color: var(--ink-2);
+    display: flex; align-items: center; gap: 10px; margin: 0 0 18px;
+  }
+  .kicker svg { flex: none; }
+  h1.mega {
+    margin: 0;
+    font-size: clamp(72px, 24vw, 96px);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .aliases {
+    margin: 14px 0 0; font-size: 15px; color: var(--ink-2); letter-spacing: 0.06em;
+  }
+  .aliases b { color: var(--accent); font-weight: 600; }
+  .opening {
+    margin: 26px 0 0; font-size: 18px; max-width: 30em;
+  }
+  .opening em { font-style: normal; color: var(--accent); }
+
+  /* 进场动效：只改位移与透明度 */
+  @media (prefers-reduced-motion: no-preference) {
+    .cover-inner > * { opacity: 0; transform: translateY(14px); animation: rise 0.9s ease forwards; }
+    .cover-inner > :nth-child(2) { animation-delay: 0.12s; }
+    .cover-inner > :nth-child(3) { animation-delay: 0.24s; }
+    .cover-inner > :nth-child(4) { animation-delay: 0.36s; }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+  }
+
+  /* ---------- 章节标题：眉标在上、主标题在下 ---------- */
+  section { padding-top: 52px; padding-bottom: 8px; }
+  .eyebrow {
+    font-size: 13px; letter-spacing: 0.3em; color: var(--ink-2);
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+  }
+  h2 { margin: 0; font-size: 30px; line-height: 1.3; font-weight: 700; letter-spacing: 0.02em; }
+  .divider { border: 0; border-top: 1px solid var(--line); margin: 52px 0 0; }
+  p { margin: 0 0 14px; }
+  .muted { color: var(--ink-2); }
+
+  /* ---------- 我是谁 ---------- */
+  .fact-list { list-style: none; margin: 22px 0 0; padding: 0; }
+  .fact-list li {
+    display: grid; grid-template-columns: 5.5em 1fr; column-gap: 16px;
+    padding: 13px 0; border-top: 1px solid var(--line);
+  }
+  .fact-list li:first-child { border-top: 0; }
+  .fact-list .k { color: var(--ink-2); font-size: 15px; padding-top: 2px; }
+  .fact-list .v { font-size: 16px; }
+
+  /* ---------- 游戏柜（换底通栏） ---------- */
+  .games-band {
+    background: var(--bg-2);
+    margin-top: 52px; padding-top: 44px; padding-bottom: 40px;
+    padding-left: 22px; padding-right: 22px;
+  }
+  .games-inner { max-width: 640px; margin: 0 auto; }
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    border-radius: 14px;
+    padding: 6px 18px;
+    margin-top: 24px;
+  }
+  .glass .row {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 16px;
+    padding: 12px 0; border-top: 1px solid var(--line); align-items: baseline;
+  }
+  .glass .row:first-child { border-top: 0; }
+  .glass .g { font-size: 16px; font-weight: 600; }
+  .glass .g small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  .glass .d { font-size: 15px; color: var(--accent); text-align: right; white-space: nowrap; }
+  .games-note { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+
+  /* ---------- 手作：编号名录 ---------- */
+  .works { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: w; }
+  .works li { padding: 18px 0; border-top: 1px solid var(--line); }
+  .works li:first-child { border-top: 0; }
+  .works .num {
+    font-size: 13px; letter-spacing: 0.2em; color: var(--accent); display: block; margin-bottom: 4px;
+  }
+  .works h3 { margin: 0 0 6px; font-size: 19px; font-weight: 700; }
+  .works p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+  .works a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- 此刻 ---------- */
+  .now-list { list-style: none; margin: 22px 0 0; padding: 0; }
+  .now-list li {
+    display: grid; grid-template-columns: 4.5em 1fr; column-gap: 16px;
+    padding: 12px 0; border-top: 1px solid var(--line); font-size: 16px;
+  }
+  .now-list li:first-child { border-top: 0; }
+  .now-list .k { color: var(--accent); font-size: 15px; padding-top: 2px; }
+
+  /* ---------- 尾声 ---------- */
+  footer {
+    margin-top: 64px; padding: 34px 22px 46px;
+    border-top: 1px solid var(--line); text-align: center;
+  }
+  footer .star { margin-bottom: 12px; }
+  footer p { margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body data-visualization-style="general-editorial">
+
+  <!-- 封面 -->
+  <header class="cover">
+    <div class="aurora" aria-hidden="true"><span class="b1"></span><span class="b2"></span><span class="b3"></span></div>
+    <div class="wrap cover-inner">
+      <p class="kicker">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill="#a99dff"/></svg>
+        个人网站
+      </p>
+      <h1 class="mega">威斯</h1>
+      <p class="aliases">也叫 <b>小威 · 威士 · 温森 · 小夜 · 墨影 · 墨夜 · 灰影</b></p>
+      <p class="opening">一个爱音游、爱在<em>创造模式里盖房子</em>、爱把脑子里的想法做成网页的人。</p>
+    </div>
+  </header>
+
+  <!-- 我是谁 -->
+  <section class="wrap">
+    <p class="eyebrow">
+      <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill="#a99dff"/></svg>
+      WHO
+    </p>
+    <h2>我是谁</h2>
+    <ul class="fact-list">
+      <li><span class="k">名字</span><span class="v">威斯，外号一大串：小威、威士、温森、小夜、墨影、墨夜、灰影——名字很多，人只有一个。</span></li>
+      <li><span class="k">生日</span><span class="v">7 月 10 日</span></li>
+      <li><span class="k">老家</span><span class="v">山东枣庄</span></li>
+      <li><span class="k">经历</span><span class="v">之前在河南驻马店的工地上干活，<time datetime="2026-11">2026 年 11 月</time>回了山东。电脑暂时不在手边，但网页还能接着做。</span></li>
+      <li><span class="k">爱好</span><span class="v">音游、游戏、折腾网页；最近在补怪盗基德 1412（中配），听歌偏纯音乐、英文和日文。</span></li>
+    </ul>
+  </section>
+
+  <!-- 游戏柜 -->
+  <div class="games-band">
+    <div class="games-inner">
+      <p class="eyebrow">
+        <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill="#a99dff"/></svg>
+        GAMES
+      </p>
+      <h2>游戏柜</h2>
+      <div class="glass">
+        <div class="row"><span class="g">Phigros</span><span class="d">rks 5.35 · 蓝标 19</span></div>
+        <div class="row"><span class="g">Milthm</span><span class="d">rks 2.44</span></div>
+        <div class="row"><span class="g">节奏大师</span><span class="d">节奏战力 1.10</span></div>
+        <div class="row"><span class="g">荒野乱斗</span><span class="d">2246 杯 · 白银 I</span></div>
+        <div class="row"><span class="g">蛋仔派对<small>玩得最久的一款</small></span><span class="d">约 92 小时</span></div>
+        <div class="row"><span class="g">王者荣耀</span><span class="d">约 77 小时</span></div>
+        <div class="row"><span class="g">Minecraft<small>网易 / 基岩 / Java</small></span><span class="d">创造模式盖房子</span></div>
+        <div class="row"><span class="g">炉石传说 · 三角洲<small>三角洲淡游中</small></span><span class="d">偶尔玩玩</span></div>
+        <div class="row"><span class="g">无畏契约<small>纯新手，正在练</small></span><span class="d">目标：人机不慌</span></div>
+        <div class="row"><span class="g">舞萌<small>2026 年 11 月入坑</small></span><span class="d">街机新欢</span></div>
+      </div>
+      <p class="games-note">音游成绩是随手记的，打上去了就更新。</p>
+    </div>
+  </div>
+
+  <!-- 手作 -->
+  <section class="wrap">
+    <hr class="divider">
+    <p class="eyebrow">
+      <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill="#a99dff"/></svg>
+      WORKS
+    </p>
+    <h2>手作</h2>
+    <ol class="works">
+      <li>
+        <span class="num">01</span>
+        <h3>威斯的音乐盒</h3>
+        <p>单文件网页，三首用代码现场合成的原创小曲：晴天小跳、星夜摇篮、像素冲刺，带实时音浪动画，后来整站改成了液态玻璃质感。</p>
+      </li>
+      <li>
+        <span class="num">02</span>
+        <h3>威斯的扩列条</h3>
+        <p>交朋友用的档案页，已经自己部署上了 GitHub Pages：<a href="https://excuse-2580.github.io/and-you-are-a-good-day-do-you-want/#profile" target="_blank" rel="noopener">点这里去看</a>。</p>
+      </li>
+      <li>
+        <span class="num">03</span>
+        <h3>威斯的手机操作系统</h3>
+        <p>一个 WebOS 风格的单文件手机模拟器，里面还住着 AI 小狼助手黎夜（爱用括号表动作）。</p>
+      </li>
+      <li>
+        <span class="num">04</span>
+        <h3>还在尝试</h3>
+        <p>节奏游戏、我的世界，以及你现在看到的这个个人网站。</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 此刻 -->
+  <section class="wrap">
+    <hr class="divider">
+    <p class="eyebrow">
+      <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill="#a99dff"/></svg>
+      NOW
+    </p>
+    <h2>此刻</h2>
+    <ul class="now-list">
+      <li><span class="k">在看</span><span>怪盗基德 1412（中配）</span></li>
+      <li><span class="k">在听</span><span>纯音乐、英文歌、日文歌</span></li>
+      <li><span class="k">在练</span><span>无畏契约，目标是「能打人机不慌」</span></li>
+      <li><span class="k">在玩</span><span>舞萌，刚入坑的街机音游</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <div class="star" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 14 14"><path d="M7 0 L8.4 5.6 L14 7 L8.4 8.4 L7 14 L5.6 8.4 L0 7 L5.6 5.6 Z" fill="#a99dff"/></svg>
+    </div>
+    <p>这个网站由威斯和灵光一起完成。</p>
+    <p>© 威斯 · 2026</p>
+  </footer>
+
+</body>
+</html>
